@@ -7,7 +7,7 @@ from PIL import Image
 from torchvision.transforms.functional import normalize, pil_to_tensor
 from pathlib import Path
 
-from src.hough.hough_target import generate_hough_target
+from src.hough.hough_target import generate_hough_target, is_semantic_line
 
 class Rgb_Event_Dataset(Dataset):
     def __init__(self, root_dir, event_clip):
@@ -83,7 +83,6 @@ class Rgb_Event_Dataset(Dataset):
         target_w, target_h = 224, 224
         R = 112
         THETA = 100
-        target_label = 1.0
 
         # Event input
         event = torch.load(
@@ -128,17 +127,19 @@ class Rgb_Event_Dataset(Dataset):
 
         annotation = self.annotations_files[folder_name][time_stamp]
 
+        semantic_annotations = [anno for anno in annotation if is_semantic_line(anno)]
         gt_heatmap = generate_hough_target(
-            annotations=annotation,
+            annotations=semantic_annotations,
             original_w=original_w,
             original_h=original_h,
             target_w=target_w,
             target_h=target_h,
             R=R, THETA=THETA,
-            target_label=target_label
+            target_label=None,
         )
 
         return {
+            "count_map" : count_map,
             "event_input" : event_input,
             "rgb_input" : rgb_input,
             "gt_heatmap" : gt_heatmap,
