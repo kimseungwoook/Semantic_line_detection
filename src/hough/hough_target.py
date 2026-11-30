@@ -2,6 +2,9 @@
 import math
 import torch
 
+def is_semantic_line(annotation):
+    return float(annotation["label"]) == 1.0
+
 def resize_line_points(points, original_w=346, original_h=260, target_w=224, target_h=224):
     resized_points = []
     for point in points:
