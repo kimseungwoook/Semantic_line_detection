@@ -7,7 +7,7 @@ from PIL import Image
 from torchvision.transforms.functional import normalize, pil_to_tensor
 from pathlib import Path
 
-from src.hough.hough_target import generate_hough_target
+from src.hough.hough_target import generate_hough_target, is_semantic_line
 
 class Rgb_Dataset(Dataset):
     def __init__(self, root_dir):
@@ -81,15 +81,16 @@ class Rgb_Dataset(Dataset):
         )
 
         annotation = self.annotations[folder_name][time_stamp]
+        semantic_annotations = [anno for anno in annotation if is_semantic_line(anno)]
         gt_heatmap = generate_hough_target(
-            annotations=annotation,
+            annotations=semantic_annotations,
             original_w=original_w,
             original_h=original_h,
             target_w=target_w,
             target_h=target_h,
             R=112,
             THETA=100,
-            target_label=1.0,
+            target_label=None,
         )
 
         return {
