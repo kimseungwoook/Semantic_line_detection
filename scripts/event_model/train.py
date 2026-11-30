@@ -10,6 +10,7 @@ from src.event_model.event_dataset import EventDataset, event_collate_fn
 from src.event_model.event_line_model import EventLineModel
 from src.metric.loss import FocalLoss
 from src.hough.hough_postprocess import nms_2d_topk, hough_bin_to_line_points
+from src.hough.hough_target import is_semantic_line
 from src.metric.evaluation import match_lines, precision_recall_f1, calculate_hiou
 from scripts.plot_training import save_training_plot
 
@@ -193,7 +194,7 @@ if __name__ == "__main__":
                     gt_lines = [
                         anno["points"]
                         for anno in annotation[idx]
-                        if abs(anno["label"] - 1.0) <= 1e-6
+                        if is_semantic_line(anno)
                     ]
 
                     tp, fp, fn = match_lines(

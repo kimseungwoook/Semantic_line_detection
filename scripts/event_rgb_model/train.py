@@ -10,6 +10,7 @@ from src.rgb_event_dataset import Rgb_Event_Dataset, rgb_event_collate_fn
 from src.rgb_event_line_model import rgb_event_line_model
 from src.metric.loss import FocalLoss
 from src.hough.hough_postprocess import nms_2d_topk, hough_bin_to_line_points
+from src.hough.hough_target import is_semantic_line
 from src.metric.evaluation import match_lines, precision_recall_f1, calculate_hiou
 from scripts.plot_training import save_training_plot
 
@@ -29,7 +30,7 @@ if __name__ == "__main__":
     parser.add_argument("--top_k", type=int, default=6)
     parser.add_argument("--nms_radius", type=int, default=2)
     parser.add_argument("--score_threshold", type=float, default=0.2)
-    parser.add_argument("--num_workers", type=int, default=4)
+    parser.add_argument("--num_workers", type=int, default=0)
     parser.add_argument("--ea_threshold", type=float, default=0.90)
     args = parser.parse_args()
 
@@ -58,10 +59,10 @@ if __name__ == "__main__":
           f"ea_threshold : {args.ea_threshold}\n"
           f"-------------------")
 
-    root_dir = r"/home/kim/hdd_datasets/kim/datasets/Semantic_line_detection_200"
+    root_dir = r"C:\Users\admin\Desktop\Semantic_line_detection_200"
     project_dir = Path(__file__).resolve().parents[2]
 
-    save_dir = project_dir / "model" / "rgb_event_model" / f"{args.model_name}_score_{args.score_threshold}"
+    save_dir = project_dir / "model" / "rgb_event_model" / f"{args.model_name}"
     save_dir.mkdir(parents=True, exist_ok=True)
 
     parameter_path = save_dir / "parameters.json"
@@ -187,7 +188,7 @@ if __name__ == "__main__":
                     gt_lines = [
                         anno["points"]
                         for anno in annotation[idx]
-                        if abs(anno["label"] - 1.0) <= 1e-6
+                        if is_semantic_line(anno)
                     ]
 
                     tp, fp, fn = match_lines(
